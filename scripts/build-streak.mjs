@@ -42,6 +42,7 @@ for (const year of profile.contributionsCollection.contributionYears) {
 }
 
 const activeDates = [...dailyCounts.keys()].sort();
+if (!activeDates.length) throw new Error('GitHub returned no contributions; keeping the existing card');
 let run = { length: 0 };
 let longest = run;
 for (const date of activeDates) {
