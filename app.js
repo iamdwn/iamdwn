@@ -7,6 +7,7 @@
   const status = document.getElementById('connection-status');
   const statusText = document.getElementById('status-text');
   const newChat = document.getElementById('new-chat');
+  const sayHello = document.getElementById('say-hello');
   const configUrl = 'https://files.bpcontent.cloud/2026/06/03/07/20260603073144-4HN5XLI5.json';
   let ready = false;
   let hasMessages = false;
@@ -80,6 +81,18 @@
     }
   });
 
+  sayHello.addEventListener('click', async () => {
+    if (!ready || hasMessages) return;
+    sayHello.disabled = true;
+    try {
+      await window.botpress.sendMessage(sayHello.textContent);
+    } catch {
+      showConnectionError();
+    } finally {
+      sayHello.disabled = false;
+    }
+  });
+
   async function initializeChat() {
     try {
       const [configResponse, cssResponse] = await Promise.all([
@@ -119,15 +132,15 @@
           ...config.configuration,
           botName: 'Bọ Chán',
           botDescription: '',
-          botAvatar: new URL('./assets/chat/bo-chan-avatar.jpg', document.baseURI).href,
+          botAvatar: new URL('./assets/chat/robot-face.svg', document.baseURI).href,
           composerPlaceholder: 'Message Bọ Chán…',
           embeddedChatId: 'bp-embedded-webchat',
           themeMode: 'dark',
           fontFamily: 'inter',
-          color: '#64748b',
+          color: '#f47b39',
           variant: 'soft',
           headerVariant: 'solid',
-          radius: 2,
+          radius: 0.5,
           footer: '',
           additionalStylesheetUrl: '',
           additionalStylesheet: chatCss,

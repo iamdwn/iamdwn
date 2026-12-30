@@ -20,13 +20,19 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
 - Con rắn: màu đồng, đặt trong `.github/workflows/ani-snake.yml`
 
 ## Người dùng dặn
-- Bọ Chán không dùng ảnh chụp chú cún trên README; vẽ theo kiểu chatbot (cửa sổ chat và robot tai corgi)
+- Bọ Chán không dùng ảnh chụp chú cún; vẽ theo kiểu chatbot (cửa sổ chat và robot tai corgi). Trang chat phải giống card
 - Stack phải chia theo loại
 
 ## Thứ tự trang
 Header → 3 nút → Projects (CFMS, Eco Clothes, ZuniOS, Bọ Chán, Caro 3x3) → Stack → GitHub (streak và đảo 3D chung một card) → con rắn
 
+## Trang chat Bọ Chán (`index.html`)
+- Cửa sổ chat pixel trên nền xanh đêm, robot đứng cạnh trên mặt bàn. Dưới 1000px robot vào trong cửa sổ, chỉ hiện khi chưa có tin nhắn
+- Bong bóng kem là Bọ, cam là khách. Màn chào, đang kết nối và lỗi đều là lời của Bọ
+- Khung pixel là ảnh chín mảnh viết thẳng trong CSS. `styles.css` lo trang, `chat-theme.css` lo phần bên trong widget Botpress (widget không đọc được `styles.css`)
+
 ## Dựng lại
+- Robot của trang chat: `node scripts/build-chat-assets.mjs`
 - Header: `node scripts/build-profile-header.mjs`
 - Nút, stack, project: `node scripts/build-profile-panels.mjs`; cảnh và vật của từng card ở `scripts/scenes.mjs`
 - Card GitHub: `node scripts/build-activity.mjs` (cần `gh` đã đăng nhập). `github-activity.yml` tự chạy mỗi ngày lúc 18:00 UTC

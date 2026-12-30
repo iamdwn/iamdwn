@@ -158,6 +158,9 @@ export function robotDesk(width, height, center) {
   return out + sprite(ROBOT, robotColors, center - 60, ground - 158, 6);
 }
 
+/** Bọ's sprite for the chat page: the whole robot, or just the face without its antenna. */
+export const robot = { full: ROBOT, face: ROBOT.slice(3, 18), colors: robotColors };
+
 export const badges = {
   hen: { width: 48, draw: (x, y) => sprite(HEN, henWhite, x, y + 1, 4) },
   shirt: { width: 50, draw: (x, y) => sprite(SHIRT, { T: '#4aa86c', D: '#2f7a4a' }, x, y + 9, 5) + sprite(LEAF, { G: '#d8f0b0', D: '#a9d07a' }, x + 18, y + 22, 3) },
