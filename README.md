@@ -44,7 +44,7 @@
   <a href="https://iamdwn.github.io/iamdwn/" title="Chat with Bọ Chán">
     <picture>
       <source media="(max-width: 640px)" srcset="./assets/project-chat-mobile.svg" />
-      <img src="./assets/project-chat.svg" width="100%" alt="Bọ Chán — AI chatbot powered by Botpress. A chat window where Bọ, a small robot, says “Drop by. Say hello.”" />
+      <img src="./assets/project-chat.svg" width="100%" alt="Bọ Chán — AI chatbot powered by Botpress. A chat window where Bọ, a small robot dog, says “Drop by. Say hello.”" />
     </picture>
   </a>
 </p>

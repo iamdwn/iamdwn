@@ -9,6 +9,6 @@ function sprite(rows, { width, height, top, title }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 8}" height="${height * 8}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges"><title>${title}</title>${runs.join('')}</svg>\n`;
 }
 
-await writeFile(new URL('chat/robot.svg', assets), sprite(robot.full, { width: 20, height: 25, top: 0, title: 'Bọ Chán, a small robot with corgi ears' }));
+await writeFile(new URL('chat/robot.svg', assets), sprite(robot.full, { width: 20, height: 25, top: 0, title: 'Bọ Chán, a small robot dog with floppy ears' }));
 await writeFile(new URL('chat/robot-face.svg', assets), sprite(robot.face, { width: 20, height: 20, top: 2, title: 'Bọ Chán' }));
 console.log('Built the chat page robot.');

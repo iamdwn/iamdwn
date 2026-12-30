@@ -22,20 +22,21 @@ const SHIRT = ['.TTT..TTT.', 'TTTTTTTTTT', 'TTTTTTTTTT', 'TDTTTTTTDT', '..TTTTTT
 const LEAF = ['....G', '..GGG', '.GGGD', 'GGGD.', 'GGD..', 'D....'];
 const CROSS = ['X...X', '.X.X.', '..X..', '.X.X.', 'X...X'];
 const NOUGHT = ['.OOO.', 'O...O', 'O...O', 'O...O', '.OOO.'];
-// Bọ as a robot: corgi ears, an antenna and a screen for a face. The first 18 rows are the head.
+// Bọ as a robot dog, because "Bọ Chán" is "Bạn Chó" (dog friend) with its sounds swapped. Floppy ears keep it apart from Zuni the fox.
+// A bone for an antenna, a visor for eyes, a collar with a tag. The first 18 rows are the head.
 const ROBOT = [
-  '.........YY.........', '.........YY.........', '.........GG.........', '.OO......GG......OO.', '.OOO.....GG.....OOO.',
-  '.OPOO...OOOO...OOPO.', '.OPPOOOOOOOOOOOOPPO.', '.OOPOOOOWWWWOOOOPOO.', '..OOOOOOWWWWOOOOOO..', '..OOKKKKKKKKKKKKOO..',
-  '..OKKKKKKKKKKKKKKO..', '..OKKCCKKKKKKCCKKO..', '..OKKCCKKKKKKCCKKO..', '..OKKKKKKKKKKKKKKO..', '..OKKKKCKKKKCKKKKO..',
-  '..WKKKKKCCCCKKKKKW..', '..WWKKKKKKKKKKKKWW..', '...WWWWWWWWWWWWWW...', '......GGGGGGGG......', '....LLLLLLLLLLLL....',
-  '..GLLLLLRRRRLLLLLG..', '..GLLLLLRYYRLLLLLG..', '..GLLLLLRRRRLLLLLG..', '..G.LLLLLLLLLLLL.G..', '....DDDD....DDDD....',
+  '......WW....WW......', '......WWWWWWWW......', '......WW.GG.WW......', '.........GG.........', '....OOOOOWWOOOOO....',
+  '..BBOOOOOWWOOOOOBB..', '.BBBOOOOOWWOOOOOBBB.', '.BBBOKKKKKKKKKKOBBB.', 'BBBBKKKKKKKKKKKKBBBB', 'BBBBKKCCKKKKCCKKBBBB',
+  'BBBBKKCCKKKKCCKKBBBB', 'BBBBOKKKWWWWKKKOBBBB', 'BBB.OOKWNNNNWKOO.BBB', '.BB.OOWWNNNNWWOO.BB.', '.....WWWWNNWWWW.....',
+  '.....WWWWWWWWWW.....', '......WWTTTTWW......', '.......WTTTTW.......', '.....RRRRYYRRRR.....', '....LLLLLYYLLLLL.L..',
+  '...LLLLLLLLLLLLL.LL.', '..LLLLLWWWWWWLLLLLL.', '..LLGLLWWWWWWLLGLL..', '..LLGLLGGWWGGLLGLL..', '..DDDDDD.GG.DDDDDD..',
 ];
 const henWhite = { R: '#d8432f', W: '#fff5e3', S: '#e2cda8', K: '#241416', Y: '#f2a33a', O: '#e08a2e' };
 const henBrown = { ...henWhite, W: '#c8713f', S: '#9a4d2a' };
 const chickYellow = { Y: '#ffd257', K: '#241416', O: '#e08a2e' };
 const marks = { X: color.accent, O: '#7cc4e8' };
 const robotColors = {
-  Y: '#ffd257', G: '#7b8694', O: color.accent, P: '#ffc9a8', W: '#fff5e3', K: '#101a26', C: '#74e0f0', L: '#c9d2dc', R: '#d9592a', D: '#5a6776',
+  W: '#fff5e3', G: '#7b8694', O: '#f0a04b', B: '#a9622c', K: '#101a26', C: '#74e0f0', N: '#1a1210', T: '#f2788c', R: '#d9592a', Y: '#ffd257', L: '#c9d2dc', D: '#5a6776',
 };
 
 function sky(width, ground, height, bands) {
@@ -148,7 +149,7 @@ export function arcade(width, height, center) {
   return out;
 }
 
-/** Bọ Chán: the robot waiting next to its chat window. */
+/** Bọ Chán: the robot dog sitting next to its chat window. */
 export function robotDesk(width, height, center) {
   const ground = height - 40;
   let out = sky(width, ground, height, ['#10263f', '#153352', '#1b4466', '#23587c']);
@@ -158,7 +159,7 @@ export function robotDesk(width, height, center) {
   return out + sprite(ROBOT, robotColors, center - 60, ground - 158, 6);
 }
 
-/** Bọ's sprite for the chat page: the whole robot, or just the face without its antenna. */
+/** Bọ's sprite for the chat page: the whole dog, or just the face without its antenna. */
 export const robot = { full: ROBOT, face: ROBOT.slice(3, 18), colors: robotColors };
 
 export const badges = {
