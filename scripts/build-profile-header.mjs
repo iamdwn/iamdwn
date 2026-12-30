@@ -11,6 +11,8 @@ const letters = {
   n: ['######.', '#######', '##...##', '##...##', '##...##', '##...##', '##...##'],
 };
 // The brand logo in pixels: Zuni asleep, curled into the "o". The ears rise a little above the small letters.
+// The eyelid is a short slanted stroke: a wide "u" there reads as a smiling mouth.
+// For the same reason the fold between back and tail stays softer than the eye.
 const zuniCurled = [
   '...h............',
   '...hh....tt.....',
@@ -18,18 +20,18 @@ const zuniCurled = [
   '...hhhhhhhhh....',
   '...hlllllhhhh...',
   '..hhllllhhhhhh..',
-  '..hhhhhhhhhhhhh.',
-  '.hehhhehhhhhhhh.',
-  '.hheeehhhhhhhhhh',
-  'cccchhhhhhhhheet',
-  'cecccchhhhheettt',
-  'cceeeeeeeeettttt',
+  '..hhhehhhhhhhhh.',
+  '.hheehhhhhhhhhh.',
+  '.hhhhhhhhhhhhhgg',
+  'cccchhhhhhhhggtt',
+  'cgcccchhhgggtttt',
+  'ccgggggggttttttt',
   'cccctttttttttttt',
   '.cctttttttttttd.',
   '..cttttttttttd..',
   '....ddddddddd...',
 ];
-const zuniTones = { l: '#ffa35f', h: '#ff8733', t: '#d94c0e', d: '#b53c0a', c: '#fff1dc', e: '#33180c' };
+const zuniTones = { l: '#ffa35f', h: '#ff8733', t: '#d94c0e', d: '#b53c0a', c: '#fff1dc', e: '#33180c', g: '#8f2f0a' };
 
 // One scene pixel. Everything except the fox snaps to this grid.
 const U = 4;
