@@ -1,10 +1,20 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { loadFoxSprite } from './fox-sprite.mjs';
-import { assets, color, dataUri, panelClip, pixelBox, svg, text } from './pixel.mjs';
+import { assets, color, panelClip, pixelBox, svg, text } from './pixel.mjs';
 
 const sprite = await loadFoxSprite();
-const logo = await dataUri('brand/Dozun-orbit.svg', 'image/svg+xml');
-const wordmark = await dataUri('brand/Dozun-original-wordmark-light.svg', 'image/svg+xml');
+// The orbital D of ZuniOS doubles as the first letter of the title.
+const orbitalD = [...(await readFile(new URL('zunios-logo.svg', assets), 'utf8')).matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)]
+  .map(match => match.slice(1).map(Number));
+const letters = {
+  o: ['.#####.', '#######', '##...##', '##...##', '##...##', '#######', '.#####.'],
+  z: ['#######', '#######', '...###.', '..###..', '.###...', '#######', '#######'],
+  u: ['##...##', '##...##', '##...##', '##...##', '##...##', '#######', '.######'],
+  n: ['######.', '#######', '##...##', '##...##', '##...##', '##...##', '##...##'],
+};
+// [column, row, width, height] runs, eight columns per letter.
+const ozun = [...'ozun'].flatMap((letter, index) => letters[letter].flatMap((row, y) =>
+  [...row.matchAll(/#+/g)].map(run => [index * 8 + run.index, y, run[0].length, 1])));
 
 // One scene pixel. Everything except the fox snaps to this grid.
 const U = 4;
@@ -76,7 +86,30 @@ function meadow(random, width, height, ground) {
 const flower = (x, ground) =>
   `<path d="M${x} ${ground - 8}h4v8h-4z" fill="#3f6f3f"/><path d="M${x - 4} ${ground - 12}h12v4h-12zM${x} ${ground - 16}h4v12h-4z" fill="${color.accent}"/><path d="M${x} ${ground - 12}h4v4h-4z" fill="#ffe08a"/>`;
 
-function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, flowers, brand, handle, role, fox }) {
+const runPath = (runs, x, y, size) =>
+  runs.map(([column, row, w, h]) => `M${x + column * size} ${y + row * size}h${w * size}v${h * size}h${-w * size}z`).join('');
+
+/** "Dozun" as an arcade title: outline, extruded side, then a face that warms towards the bottom. */
+function brandTitle({ x, y, markSize, letterSize, gap, lift, depth, outline }) {
+  const lettersX = x + 30 * markSize + gap;
+  const lettersY = y + 28 * markSize - 7 * letterSize - lift;
+  const shape = (dx, dy) => runPath(orbitalD, x + dx, y + dy, markSize) + runPath(ozun, lettersX + dx, lettersY + dy, letterSize);
+  const around = [-outline, 0, outline].flatMap(dx => [-outline, 0, depth, depth + outline].map(dy => shape(dx, dy))).join('');
+  const markTone = row => row < 11 ? '#fff5e3' : row < 16 ? '#ffd9a0' : row < 21 ? '#ffab5e' : color.accent;
+  const letterTone = ['#fff5e3', '#fff5e3', '#ffe6bd', '#ffd9a0', '#ffc27c', '#ffab5e', '#f98f48'];
+  const tones = new Map();
+  const add = (tone, path) => tones.set(tone, (tones.get(tone) ?? '') + path);
+  for (const run of orbitalD) add(markTone(run[1]), runPath([run], x, y, markSize));
+  for (const run of ozun) add(letterTone[run[1]], runPath([run], lettersX, lettersY, letterSize));
+  return {
+    box: { x, y, width: lettersX + 31 * letterSize - x, height: 32 * markSize },
+    face: shape(0, 0),
+    body: `<path d="${around}" fill="#1c0e08"/><path d="${shape(0, depth / 2)}${shape(0, depth)}" fill="#8a3c17"/>`
+      + [...tones].map(([tone, path]) => `<path d="${path}" fill="${tone}"/>`).join(''),
+  };
+}
+
+function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, flowers, left, brand, handle, role, fox }) {
   const ground = height - soil;
   const random = seededRandom(seed);
   const scene = [
@@ -90,13 +123,10 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
     flowers.map(x => flower(x, ground)).join(''),
   ].join('');
 
-  const nameX = brand.x + 44 * brand.scale;
-  const nameY = brand.y - 2 * brand.scale;
-  const nameWidth = 116 * brand.scale;
-  const nameHeight = 32 * brand.scale;
-  const nameBox = `x="${nameX}" y="${nameY}" width="${nameWidth}" height="${nameHeight}"`;
-  const shimmerWidth = 44 * brand.scale;
-  const shimmerTravel = nameWidth + shimmerWidth;
+  const title = brandTitle(brand);
+  const { box } = title;
+  const shimmerWidth = Math.round(box.width * .3);
+  const shimmerTravel = box.width + shimmerWidth;
 
   return svg({
     width, height,
@@ -104,8 +134,7 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
     desc: 'Zuni, an orange pixel fox, on a grassy hill under the moon.',
     defs: `${panelClip('card', width, height)}
     <clipPath id="fox"><rect width="80" height="80"/></clipPath>
-    <image id="brand-name" ${nameBox} href="${wordmark}"/>
-    <mask id="name-mask" ${nameBox} maskUnits="userSpaceOnUse" style="mask-type:alpha"><use href="#brand-name"/></mask>
+    <clipPath id="title-face"><path d="${title.face}"/></clipPath>
     <linearGradient id="name-shine" x1="0" y1="0" x2="1" y2=".2">
       <stop offset="0" stop-color="#f5b887" stop-opacity="0"/>
       <stop offset=".32" stop-color="#f5b887" stop-opacity=".35"/>
@@ -131,11 +160,10 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
     body: `<g clip-path="url(#card)">
 <g shape-rendering="crispEdges">${scene}</g>
 <g transform="translate(${fox.x} ${ground - 79 * fox.scale + 2}) scale(${fox.scale})"><g clip-path="url(#fox)"><image class="frames" width="640" height="80" href="${sprite}"/></g></g>
-${text(brand.x, handle.y, '@iamdwn', handle.size, '#a9b4c6', mono)}
-<image x="${brand.x}" y="${brand.y}" width="${32 * brand.scale}" height="${28 * brand.scale}" href="${logo}"/>
-<use href="#brand-name"/>
-<g mask="url(#name-mask)" aria-hidden="true"><rect class="name-shimmer" x="${nameX - shimmerWidth}" y="${nameY}" width="${shimmerWidth}" height="${nameHeight}" fill="url(#name-shine)"/></g>
-${text(brand.x, role.y, 'Back-end developer', role.size, '#e3e8f0', mono)}
+${text(left, handle.y, '@iamdwn', handle.size, '#a9b4c6', mono)}
+<g shape-rendering="crispEdges">${title.body}</g>
+<g clip-path="url(#title-face)" aria-hidden="true"><rect class="name-shimmer" x="${box.x - shimmerWidth}" y="${box.y}" width="${shimmerWidth}" height="${box.height}" fill="url(#name-shine)"/></g>
+${text(left, role.y, 'Back-end developer', role.size, '#e3e8f0', mono)}
 </g>
 <path d="${pixelBox(1, 1, width - 2, height - 2)}" fill="none" stroke="${color.line}" stroke-width="2"/>`,
   });
@@ -145,14 +173,16 @@ await writeFile(new URL('fox-header.svg', assets), header({
   width: 1000, height: 340, soil: 52, seed: 7, starCount: 80, quiet: { right: 540, top: 34 },
   moonAt: { x: 596, y: 62, radius: 7 },
   pines: [[566, 16], [604, 11], [964, 18], [932, 11], [16, 10]], flowers: [96, 300, 452, 540],
-  brand: { x: 40, y: 96, scale: 3 }, handle: { y: 52, size: 17 }, role: { y: 226, size: 23 },
+  left: 40, brand: { x: 28, y: 58, markSize: 5, letterSize: 10, gap: 6, lift: 12, depth: 10, outline: 5 },
+  handle: { y: 52, size: 17 }, role: { y: 240, size: 23 },
   fox: { x: 664, scale: 3.5 },
 }));
 await writeFile(new URL('fox-header-mobile.svg', assets), header({
   width: 640, height: 300, soil: 44, seed: 41, starCount: 46, quiet: { right: 360, top: 26 },
   moonAt: { x: 590, y: 44, radius: 5 },
   pines: [[22, 13], [52, 9], [330, 10]], flowers: [120, 250, 306],
-  brand: { x: 26, y: 88, scale: 2 }, handle: { y: 46, size: 20 }, role: { y: 188, size: 25 },
+  left: 26, brand: { x: 16, y: 54, markSize: 3.5, letterSize: 7, gap: 4, lift: 8, depth: 7, outline: 4 },
+  handle: { y: 46, size: 20 }, role: { y: 190, size: 25 },
   fox: { x: 378, scale: 3 },
 }));
 console.log('Built profile headers.');

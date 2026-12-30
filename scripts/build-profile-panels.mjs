@@ -23,7 +23,7 @@ const icons = new Map(await Promise.all(Object.values(stackGroups).flat().map(as
 
 const zunios = {
   logo: await dataUri('zunios-logo.svg', 'image/svg+xml'),
-  farm: await dataUri('zunios-farm.jpg', 'image/jpeg'),
+  island: await dataUri('zunios-island.jpg', 'image/jpeg'),
   poster: await dataUri('zunios-wanted.png', 'image/png'),
 };
 const pixelImage = (href, x, y, width, height) => `<image x="${x}" y="${y}" width="${width}" height="${height}" href="${href}" style="image-rendering:pixelated"/>`;
@@ -67,7 +67,7 @@ const projects = {
       const size = mobile ? 60 : 58;
       return { width: size, draw: (x, y) => pixelImage(zunios.logo, x, y, size, size) };
     },
-    scene: (mobile, width, height) => `<image width="${width}" height="${height}" href="${zunios.farm}" preserveAspectRatio="xMidYMid slice"/>`,
+    scene: (mobile, width, height) => `<image width="${width}" height="${height}" href="${zunios.island}" preserveAspectRatio="xMidYMid slice"/>`,
     overlay: mobile => mobile ? pixelImage(zunios.poster, 496, 184, 116, 132) : pixelImage(zunios.poster, 514, 76, 116, 132),
   },
   chat: {
