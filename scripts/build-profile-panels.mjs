@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { assets, color, dataUri, panel, panelClip, svg, text } from './pixel.mjs';
+import { arcade, badges, chatWindow, farm, receipt, robotDesk, shop, terminal, typingStyle } from './scenes.mjs';
 
 const stackGroups = {
   Languages: [['csharp', 'C#'], ['java', 'Java'], ['typescript', 'TypeScript'], ['javascript', 'JavaScript'], ['c', 'C']],
@@ -20,37 +21,80 @@ const icons = new Map(await Promise.all(Object.values(stackGroups).flat().map(as
   return [id, `data:image/svg+xml;base64,${Buffer.from(source).toString('base64')}`];
 })));
 
+const zunios = {
+  logo: await dataUri('zunios-logo.svg', 'image/svg+xml'),
+  farm: await dataUri('zunios-farm.jpg', 'image/jpeg'),
+  poster: await dataUri('zunios-wanted.png', 'image/png'),
+};
+const pixelImage = (href, x, y, width, height) => `<image x="${x}" y="${y}" width="${width}" height="${height}" href="${href}" style="image-rendering:pixelated"/>`;
+
+// `scene` fills the artwork area; `overlay` is the object that straddles its edge, in card coordinates.
 const projects = {
+  cfms: {
+    name: 'CFMS',
+    line: 'Chicken farm management API',
+    tech: ['ASP.NET Core · PostgreSQL · Redis', 'SignalR · Quartz · Docker'],
+    techMobile: 'ASP.NET Core · PostgreSQL · Redis · SignalR · Docker',
+    title: 'CFMS — Chicken farm management API with 211 endpoints. ASP.NET Core, PostgreSQL, Redis, SignalR, Quartz, Docker.',
+    badge: () => badges.hen,
+    scene: (mobile, width, height) => farm(width, height, mobile ? 500 : 268),
+    overlay: mobile => terminal({
+      ...(mobile ? { x: 24, y: 24, width: 296, size: 19 } : { x: 450, y: 48, width: 236, size: 15 }),
+      lines: [{ verb: 'GET', path: '/api/Farm' }, { verb: 'POST', path: '/api/FeedLog' }, { verb: 'PUT', path: '/api/Noti/readAll' }],
+      foot: '211 endpoints',
+    }),
+  },
+  'eco-clothes': {
+    name: 'Eco Clothes',
+    line: 'Clothing shop microservices',
+    tech: ['ASP.NET Core · Ocelot · RabbitMQ', 'MySQL · payOS · Docker'],
+    techMobile: 'ASP.NET Core · Ocelot · RabbitMQ · MySQL · Docker',
+    title: 'Eco Clothes — Clothing shop built as eight microservices behind an API gateway. ASP.NET Core, Ocelot, RabbitMQ, MySQL, payOS, Docker.',
+    badge: () => badges.shirt,
+    scene: (mobile, width, height) => shop(width, height, mobile ? 456 : 268),
+    overlay: mobile => receipt({
+      ...(mobile ? { x: 40, y: 24, width: 216, size: 18 } : { x: 484, y: 30, width: 180, size: 15 }),
+      title: 'API GATEWAY', lines: ['/products', '/orders', '/payments', '/users'], foot: '8 services',
+    }),
+  },
   zunios: {
     name: 'ZuniOS',
     line: 'OS-style portfolio',
     tech: ['Next.js · TypeScript · Tailwind CSS', 'Zustand · Framer Motion'],
     techMobile: 'Next.js · TypeScript · Tailwind · Zustand · Framer Motion',
     title: 'ZuniOS — OS-style portfolio. Dozun’s wanted poster and the fox on the floating island. Next.js, TypeScript, Tailwind CSS, Zustand, Framer Motion.',
-    badge: await dataUri('zunios-logo.svg', 'image/svg+xml'),
-    art: await dataUri('zunios-farm.jpg', 'image/jpeg'),
-    poster: await dataUri('zunios-wanted.png', 'image/png'),
+    badge: mobile => {
+      const size = mobile ? 60 : 58;
+      return { width: size, draw: (x, y) => pixelImage(zunios.logo, x, y, size, size) };
+    },
+    scene: (mobile, width, height) => `<image width="${width}" height="${height}" href="${zunios.farm}" preserveAspectRatio="xMidYMid slice"/>`,
+    overlay: mobile => mobile ? pixelImage(zunios.poster, 496, 184, 116, 132) : pixelImage(zunios.poster, 514, 76, 116, 132),
   },
   chat: {
     name: 'Bọ Chán',
     line: 'AI chatbot',
     tech: ['Botpress'],
     techMobile: 'Botpress',
-    title: 'Bọ Chán — AI chatbot powered by Botpress. The corgi says “Drop by. Say hello.”, a visitor answers “Hello Bọ!”, and Bọ is typing.',
-    chat: [
-      { from: 'bo', tail: 'right', label: 'Drop by. Say hello.' },
-      { from: 'visitor', tail: 'left', label: 'Hello Bọ!' },
-      { from: 'bo', tail: 'right' },
-    ],
-    chatBoxes: {
-      desktop: [{ x: 474, y: 34, width: 218, height: 46 }, { x: 396, y: 96, width: 132, height: 46 }, { x: 612, y: 158, width: 80, height: 42 }],
-      mobile: [{ x: 24, y: 26, width: 226, height: 52 }, { x: 468, y: 108, width: 148, height: 52 }, { x: 24, y: 176, width: 92, height: 48 }],
-    },
-    badge: await dataUri('chat/bo-chan-avatar.jpg', 'image/jpeg'),
-    art: await dataUri('chat/bo-chan-room.webp', 'image/webp'),
+    title: 'Bọ Chán — AI chatbot powered by Botpress. In the chat window Bọ says “Drop by. Say hello.”, a visitor answers “Hello Bọ!”, and Bọ is typing.',
+    badge: () => badges.robot,
+    scene: (mobile, width, height) => robotDesk(width, height, mobile ? 516 : 312),
+    overlay: mobile => chatWindow(mobile ? { x: 24, y: 16, width: 372, height: 220, size: 18 } : { x: 452, y: 16, width: 316, height: 204, size: 15 }),
+    style: typingStyle,
+  },
+  caro: {
+    name: 'Caro 3x3',
+    line: 'Two-player terminal game',
+    tech: ['C++ · Console'],
+    techMobile: 'C++ · Console',
+    title: 'Caro 3x3 — Two-player tic-tac-toe in the terminal, written in C++.',
+    badge: () => badges.board,
+    scene: (mobile, width, height) => arcade(width, height, mobile ? 480 : 276),
+    overlay: mobile => terminal({
+      ...(mobile ? { x: 24, y: 52, width: 296, size: 20 } : { x: 452, y: 66, width: 210, size: 15.5 }),
+      lines: ['Enter Player 1: Zuni', 'Enter Player 2: Bo', { label: 'Zuni is WINNER !!', fill: '#ffd27a' }],
+    }),
   },
 };
-const POSTER = { width: 116, height: 132 };
 
 function stack(mobile) {
   const width = mobile ? 640 : 1000;
@@ -110,38 +154,6 @@ function stack(mobile) {
   return svg({ width, height, title: `Stack — ${summary}.`, body: panel(0, 0, width, height) + body });
 }
 
-const bubbleColors = {
-  bo: { fill: '#fff5e3', stroke: '#2b1d17', ink: '#2b1d17' },
-  visitor: { fill: color.accent, stroke: '#2b1d17', ink: '#241109' },
-};
-
-/** A pixel speech bubble. `tail` is the side its speaker is on; without a label it shows typing dots. */
-function bubble({ x, y, width, height, from, tail, label, size }) {
-  const { fill, stroke, ink } = bubbleColors[from];
-  const edge = tail === 'right' ? x + width : x;
-  const top = y + height - 28;
-  const tailShape = `<g transform="translate(${edge} ${top})${tail === 'left' ? ' scale(-1 1)' : ''}"><path d="M-3 0H12V4H8V8H4V12H-3" fill="${fill}" stroke="${stroke}" stroke-width="2"/><path d="M-4 1H2V11H-4Z" fill="${fill}"/></g>`;
-  const middle = x + width / 2;
-  const content = label
-    ? text(middle, y + height / 2 + size * .35, label, size, ink, 'font-weight="700" text-anchor="middle"')
-    : [-16, 0, 16].map((offset, index) => `<rect class="dot" x="${middle + offset - 4}" y="${y + height / 2 - 4}" width="8" height="8" fill="${ink}" style="animation-delay:${index * .2}s"/>`).join('');
-  return panel(x, y, width, height, fill, stroke) + tailShape + content;
-}
-const typingStyle = `
-    .dot { animation: typing 1.2s steps(1, end) infinite; }
-    @keyframes typing { 0%, 100% { opacity: 1; } 25%, 75% { opacity: .3; } }
-    @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
-  `;
-
-function artwork(kind, x, width, height) {
-  const { art } = projects[kind];
-  // The corgi photo is a 4:5 portrait, so it slides up until his face sits inside the crop.
-  const image = kind === 'zunios'
-    ? `<image width="${width}" height="${height}" href="${art}" preserveAspectRatio="xMidYMid slice"/>`
-    : `<image width="${width}" height="${width * 1.25}" y="${-(width * 1.25 - height) * .56}" href="${art}"/>`;
-  return `<svg x="${x}" y="0" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${image}</svg>`;
-}
-
 function project(kind, mobile) {
   const item = projects[kind];
   const width = mobile ? 640 : 1000;
@@ -150,34 +162,29 @@ function project(kind, mobile) {
   const artX = width - art.width;
   const left = mobile ? 28 : 36;
   const top = mobile ? art.height + 26 : 40;
-  const badge = mobile ? 60 : 58;
-  const round = kind === 'chat';
+  const badge = item.badge(mobile);
+  const nameX = left + badge.width + 16;
 
   const seam = mobile
     ? `<rect y="${art.height}" width="${width}" height="2" fill="${color.line}"/>`
     : `<rect x="${artX}" width="2" height="${height}" fill="${color.line}"/>`;
-  const posterAt = mobile
-    ? { x: width - 28 - POSTER.width, y: art.height - POSTER.height / 2 }
-    : { x: artX - 66, y: height - 28 - POSTER.height };
   const copy = mobile
-    ? text(left + 76, top + 42, item.name, 36, color.strong, 'font-weight="700"')
+    ? text(nameX, top + 42, item.name, 36, color.strong, 'font-weight="700"')
       + text(left, top + 92, item.line, 24, color.body)
       + text(left, top + 122, item.techMobile, 20.5, color.muted)
-    : text(left + 74, top + 40, item.name, 33, color.strong, 'font-weight="700"')
+    : text(nameX, top + 40, item.name, 33, color.strong, 'font-weight="700"')
       + text(left, 142, item.line, 20, color.body)
       + item.tech.map((line, index) => text(left, 174 + index * 24, line, 16, color.muted)).join('');
 
   return svg({
-    width, height, title: item.title, style: item.chat ? typingStyle : '',
-    defs: panelClip('card', width, height)
-      + (round ? `<clipPath id="avatar"><circle cx="${left + badge / 2}" cy="${top + badge / 2}" r="${badge / 2}"/></clipPath>` : ''),
+    width, height, title: item.title, style: item.style,
+    defs: panelClip('card', width, height),
     body: [
       panel(0, 0, width, height),
-      `<g clip-path="url(#card)">${artwork(kind, artX, art.width, art.height)}${seam}</g>`,
-      item.poster ? `<image x="${posterAt.x}" y="${posterAt.y}" width="${POSTER.width}" height="${POSTER.height}" href="${item.poster}" style="image-rendering:pixelated"/>` : '',
-      `<image x="${left}" y="${top}" width="${badge}" height="${badge}" href="${item.badge}" ${round ? 'clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice"' : 'style="image-rendering:pixelated"'}/>`,
+      `<g clip-path="url(#card)"><svg x="${artX}" y="0" width="${art.width}" height="${art.height}" viewBox="0 0 ${art.width} ${art.height}"><g shape-rendering="crispEdges">${item.scene(mobile, art.width, art.height)}</g></svg>${seam}</g>`,
+      item.overlay(mobile),
+      badge.draw(left, top),
       copy,
-      ...(item.chat ?? []).map((line, index) => bubble({ ...line, ...item.chatBoxes[mobile ? 'mobile' : 'desktop'][index], size: mobile ? 23 : 20 })),
     ].join('\n'),
   });
 }
