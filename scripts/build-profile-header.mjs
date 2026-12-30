@@ -1,20 +1,34 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { loadFoxSprite } from './fox-sprite.mjs';
 import { assets, color, panelClip, pixelBox, svg, text } from './pixel.mjs';
 
 const sprite = await loadFoxSprite();
-// The orbital D of ZuniOS doubles as the first letter of the title.
-const orbitalD = [...(await readFile(new URL('zunios-logo.svg', assets), 'utf8')).matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)]
-  .map(match => match.slice(1).map(Number));
+// Drawn at half resolution: every "#" becomes 2x2 cells, then the outer corners lose one cell.
 const letters = {
-  o: ['.#####.', '#######', '##...##', '##...##', '##...##', '#######', '.#####.'],
+  D: ['######.', '#######', '##..###', '##...##', '##...##', '##...##', '##...##', '##..###', '#######', '######.'],
   z: ['#######', '#######', '...###.', '..###..', '.###...', '#######', '#######'],
   u: ['##...##', '##...##', '##...##', '##...##', '##...##', '#######', '.######'],
   n: ['######.', '#######', '##...##', '##...##', '##...##', '##...##', '##...##'],
 };
-// [column, row, width, height] runs, eight columns per letter.
-const ozun = [...'ozun'].flatMap((letter, index) => letters[letter].flatMap((row, y) =>
-  [...row.matchAll(/#+/g)].map(run => [index * 8 + run.index, y, run[0].length, 1])));
+// Zuni's face stands in for the "o", so it is as tall as the small letters plus a pair of ears.
+const zuniFace = [
+  '.K............K.',
+  '.OO..........OO.',
+  'OPOO........OOPO',
+  'OPPOO......OOPPO',
+  'OOOOOHHHHHHOOOOO',
+  'OOOOHHHHHHHHOOOO',
+  'OOOOOOOOOOOOOOOO',
+  'OOOEKOOOOOOEKOOO',
+  'OOOKKOOOOOOKKOOO',
+  'WOOOOOOWWOOOOOOW',
+  'WWWOOOWWWWOOOWWW',
+  'WWWWWWWKKWWWWWWW',
+  '.WWWWWWWWWWWWWW.',
+  '..SWWWWWWWWWWS..',
+  '....SSSSSSSS....',
+];
+const zuniTones = { O: '#ff6a13', H: '#ff8d3d', P: '#6b2412', K: '#241416', E: '#ffffff', W: '#fff5e3', S: '#d9cbb0' };
 
 // One scene pixel. Everything except the fox snaps to this grid.
 const U = 4;
@@ -86,26 +100,64 @@ function meadow(random, width, height, ground) {
 const flower = (x, ground) =>
   `<path d="M${x} ${ground - 8}h4v8h-4z" fill="#3f6f3f"/><path d="M${x - 4} ${ground - 12}h12v4h-12zM${x} ${ground - 16}h4v12h-4z" fill="${color.accent}"/><path d="M${x} ${ground - 12}h4v4h-4z" fill="#ffe08a"/>`;
 
-const runPath = (runs, x, y, size) =>
-  runs.map(([column, row, w, h]) => `M${x + column * size} ${y + row * size}h${w * size}v${h * size}h${-w * size}z`).join('');
+/** One path for a set of "column,row" cells, merged into horizontal runs. */
+function cellPath(cells, { x, y, size }) {
+  let path = '';
+  for (const cell of cells) {
+    const [column, row] = cell.split(',').map(Number);
+    if (cells.has(`${column - 1},${row}`)) continue;
+    let length = 1;
+    while (cells.has(`${column + length},${row}`)) length++;
+    path += `M${x + column * size} ${y + row * size}h${length * size}v${size}h${-length * size}z`;
+  }
+  return path;
+}
 
-/** "Dozun" as an arcade title: outline, extruded side, then a face that warms towards the bottom. */
-function brandTitle({ x, y, markSize, letterSize, gap, lift, depth, outline }) {
-  const lettersX = x + 30 * markSize + gap;
-  const lettersY = y + 28 * markSize - 7 * letterSize - lift;
-  const shape = (dx, dy) => runPath(orbitalD, x + dx, y + dy, markSize) + runPath(ozun, lettersX + dx, lettersY + dy, letterSize);
-  const around = [-outline, 0, outline].flatMap(dx => [-outline, 0, depth, depth + outline].map(dy => shape(dx, dy))).join('');
-  const markTone = row => row < 11 ? '#fff5e3' : row < 16 ? '#ffd9a0' : row < 21 ? '#ffab5e' : color.accent;
-  const letterTone = ['#fff5e3', '#fff5e3', '#ffe6bd', '#ffd9a0', '#ffc27c', '#ffab5e', '#f98f48'];
-  const tones = new Map();
-  const add = (tone, path) => tones.set(tone, (tones.get(tone) ?? '') + path);
-  for (const run of orbitalD) add(markTone(run[1]), runPath([run], x, y, markSize));
-  for (const run of ozun) add(letterTone[run[1]], runPath([run], lettersX, lettersY, letterSize));
+/** Cream letter lit from above, as [column, row, tone] cells. */
+function letterCells(name) {
+  const rows = letters[name];
+  const filled = (x, y) => rows[y >> 1]?.[x >> 1] === '#';
+  const corner = (x, y) => (!filled(x - 1, y) || !filled(x + 1, y)) && (!filled(x, y - 1) || !filled(x, y + 1));
+  const solid = (x, y) => filled(x, y) && !corner(x, y);
+  const tone = (x, y) => !solid(x, y - 1) ? '#ffffff' : !solid(x, y + 1) ? '#cdb894' : !solid(x, y + 2) ? '#e6d6b4' : '#fff5e3';
+  const cells = [];
+  for (let y = 0; y < rows.length * 2; y++) {
+    for (let x = 0; x < rows[0].length * 2; x++) if (solid(x, y)) cells.push([x, y, tone(x, y)]);
+  }
+  return cells;
+}
+
+const titleSize = { columns: 80, rows: 20 };
+
+/** The cells of "Dozun", keyed by "column,row", all on one baseline: the cream letters and Zuni apart. */
+function titleCells() {
+  const place = (glyph, column, height) => glyph.map(([x, y, tone]) => [`${column + x},${titleSize.rows - height + y}`, tone]);
+  const placeLetter = (name, column) => place(letterCells(name), column, letters[name].length * 2);
+  const zuniCells = zuniFace.flatMap((row, y) => [...row].flatMap((tone, x) => tone === '.' ? [] : [[x, y, zuniTones[tone]]]));
   return {
-    box: { x, y, width: lettersX + 31 * letterSize - x, height: 32 * markSize },
-    face: shape(0, 0),
-    body: `<path d="${around}" fill="#1c0e08"/><path d="${shape(0, depth / 2)}${shape(0, depth)}" fill="#8a3c17"/>`
-      + [...tones].map(([tone, path]) => `<path d="${path}" fill="${tone}"/>`).join(''),
+    cream: new Map([...placeLetter('D', 0), ...[...'zun'].flatMap((name, index) => placeLetter(name, 34 + index * 16))]),
+    zuni: new Map(place(zuniCells, 16, zuniFace.length)),
+  };
+}
+
+/** "Dozun" as a game title: dark outline, a two-cell extruded side, then the cream letters and Zuni's face. */
+function brandTitle({ x, y, size }) {
+  const { cream, zuni } = titleCells();
+  const face = new Map([...cream, ...zuni]);
+  const grow = (cells, columns, rows) => new Set([...cells].flatMap(cell => {
+    const [column, row] = cell.split(',').map(Number);
+    return columns.flatMap(dx => rows.map(dy => `${column + dx},${row + dy}`));
+  }));
+  const side = grow(face.keys(), [0], [0, 1, 2]);
+  const outline = grow(side, [-1, 0, 1], [-1, 0, 1]);
+  const at = { x, y, size };
+  const tones = Map.groupBy(face.keys(), cell => face.get(cell));
+  return {
+    box: { x, y, width: titleSize.columns * size, height: titleSize.rows * size },
+    // The shine skips Zuni: a white sweep would wipe the face out.
+    shine: cellPath(new Set(cream.keys()), at),
+    body: `<path d="${cellPath(outline, at)}" fill="#120c14"/><path d="${cellPath(side, at)}" fill="#7a3a1c"/>`
+      + [...tones].map(([tone, cells]) => `<path d="${cellPath(new Set(cells), at)}" fill="${tone}"/>`).join(''),
   };
 }
 
@@ -134,7 +186,7 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
     desc: 'Zuni, an orange pixel fox, on a grassy hill under the moon.',
     defs: `${panelClip('card', width, height)}
     <clipPath id="fox"><rect width="80" height="80"/></clipPath>
-    <clipPath id="title-face"><path d="${title.face}"/></clipPath>
+    <clipPath id="title-letters"><path d="${title.shine}"/></clipPath>
     <linearGradient id="name-shine" x1="0" y1="0" x2="1" y2=".2">
       <stop offset="0" stop-color="#f5b887" stop-opacity="0"/>
       <stop offset=".32" stop-color="#f5b887" stop-opacity=".35"/>
@@ -162,7 +214,7 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
 <g transform="translate(${fox.x} ${ground - 79 * fox.scale + 2}) scale(${fox.scale})"><g clip-path="url(#fox)"><image class="frames" width="640" height="80" href="${sprite}"/></g></g>
 ${text(left, handle.y, '@iamdwn', handle.size, '#a9b4c6', mono)}
 <g shape-rendering="crispEdges">${title.body}</g>
-<g clip-path="url(#title-face)" aria-hidden="true"><rect class="name-shimmer" x="${box.x - shimmerWidth}" y="${box.y}" width="${shimmerWidth}" height="${box.height}" fill="url(#name-shine)"/></g>
+<g clip-path="url(#title-letters)" aria-hidden="true"><rect class="name-shimmer" x="${box.x - shimmerWidth}" y="${box.y}" width="${shimmerWidth}" height="${box.height}" fill="url(#name-shine)"/></g>
 ${text(left, role.y, 'Back-end developer', role.size, '#e3e8f0', mono)}
 </g>
 <path d="${pixelBox(1, 1, width - 2, height - 2)}" fill="none" stroke="${color.line}" stroke-width="2"/>`,
@@ -173,7 +225,7 @@ await writeFile(new URL('fox-header.svg', assets), header({
   width: 1000, height: 340, soil: 52, seed: 7, starCount: 80, quiet: { right: 540, top: 34 },
   moonAt: { x: 596, y: 62, radius: 7 },
   pines: [[566, 16], [604, 11], [964, 18], [932, 11], [16, 10]], flowers: [96, 300, 452, 540],
-  left: 40, brand: { x: 28, y: 58, markSize: 5, letterSize: 10, gap: 6, lift: 12, depth: 10, outline: 5 },
+  left: 40, brand: { x: 40, y: 70, size: 6 },
   handle: { y: 52, size: 17 }, role: { y: 240, size: 23 },
   fox: { x: 664, scale: 3.5 },
 }));
@@ -181,7 +233,7 @@ await writeFile(new URL('fox-header-mobile.svg', assets), header({
   width: 640, height: 300, soil: 44, seed: 41, starCount: 46, quiet: { right: 360, top: 26 },
   moonAt: { x: 590, y: 44, radius: 5 },
   pines: [[22, 13], [52, 9], [330, 10]], flowers: [120, 250, 306],
-  left: 26, brand: { x: 16, y: 54, markSize: 3.5, letterSize: 7, gap: 4, lift: 8, depth: 7, outline: 4 },
+  left: 26, brand: { x: 26, y: 60, size: 4 },
   handle: { y: 46, size: 20 }, role: { y: 190, size: 25 },
   fox: { x: 378, scale: 3 },
 }));

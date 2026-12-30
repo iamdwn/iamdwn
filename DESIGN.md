@@ -11,12 +11,12 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
 - Phong cách: "Thế giới Zuni", pixel art cảnh đêm. Card luôn nền tối, dùng chung cho nền sáng và nền tối của GitHub
 - Màu và góc pixel: `scripts/pixel.mjs` (bậc góc 4px, viền 2px). Màu nhấn cam Zuni `#f47b39`, cam nhạt `#f5b887`
 - Chữ: Arial cho card, Consolas cho `@iamdwn` và chức danh ở header
-- Logo ở header kiểu tên game: dấu quỹ đạo của ZuniOS (`assets/zunios-logo.svg`) là chữ D, chữ "ozun" pixel khối nổi, ngả từ kem sang cam Zuni
+- Logo ở header kiểu tên game: chữ "Dozun" pixel màu kem, khối nổi viền tối, mặt Zuni thay chữ "o" (người dùng chọn). Lưới 80×20 ô, vẽ trong `scripts/build-profile-header.mjs`
 - Ảnh card ZuniOS (`assets/zunios-island.jpg`) chụp từ zunios.iamdwn.dev ban ngày, cả hòn đảo. ZuniOS đổi giao diện thì chụp lại
 - Mỗi card có hai bản: desktop rộng 1000, mobile rộng 640 (`-mobile.svg`), đổi ở 640px
 - Card project: cảnh pixel tràn sát mép phải, một vật nằm vắt qua mép cảnh nói project làm gì. CFMS: cửa sổ API; Eco Clothes: hoá đơn liệt kê service; ZuniOS: tấm wanted; Bọ Chán: cửa sổ chat; Caro: cửa sổ console
 - Stack chia nhóm Languages, Tools, Data; ô giãn cho mỗi hàng vừa khít card
-- Chuyển động: Zuni đứng thở, vệt sáng trên chữ Dozun, ba chấm Bọ đang gõ; tắt khi máy bật giảm chuyển động
+- Chuyển động: Zuni đứng thở, vệt sáng trên chữ Dozun (chừa mặt Zuni), ba chấm Bọ đang gõ; tắt khi máy bật giảm chuyển động
 - Con rắn: màu đồng, đặt trong `.github/workflows/ani-snake.yml`
 
 ## Người dùng dặn
