@@ -1,8 +1,10 @@
 import { writeFile } from 'node:fs/promises';
-import { loadFoxSprite } from './fox-sprite.mjs';
-import { assets, color, panelClip, pixelBox, svg, text } from './pixel.mjs';
+import { assets, color, dataUri, panelClip, pixelBox, svg, text } from './pixel.mjs';
 
-const sprite = await loadFoxSprite();
+// Zuni standing: 24 frames of 80x80, three breaths with one blink, in the colours of the logo.
+const sprite = await dataUri('zuni-idle.png', 'image/png');
+const frameCount = 24;
+const sheetWidth = frameCount * 80;
 // Drawn at half resolution: every "#" becomes 2x2 cells, then the outer corners lose one cell.
 const letters = {
   D: ['######.', '#######', '##..###', '##...##', '##...##', '##...##', '##...##', '##..###', '#######', '######.'],
@@ -198,9 +200,9 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
       <stop offset="1" stop-color="#fff4df" stop-opacity="0"/>
     </linearGradient>`,
     style: `
-    .frames { image-rendering: pixelated; animation: idle 1.6s steps(8, end) infinite; }
+    .frames { image-rendering: pixelated; animation: idle 4.8s steps(${frameCount}, end) infinite; }
     .name-shimmer { opacity: 0; animation: name-shimmer 6s ease-in-out infinite; }
-    @keyframes idle { to { transform: translateX(-640px); } }
+    @keyframes idle { to { transform: translateX(-${sheetWidth}px); } }
     @keyframes name-shimmer {
       0%, 12% { transform: translateX(0); opacity: 0; }
       16% { opacity: 1; }
@@ -214,7 +216,8 @@ function header({ width, height, soil, seed, starCount, quiet, moonAt, pines, fl
   `,
     body: `<g clip-path="url(#card)">
 <g shape-rendering="crispEdges">${scene}</g>
-<g transform="translate(${fox.x} ${ground - 79 * fox.scale + 2}) scale(${fox.scale})"><g clip-path="url(#fox)"><image class="frames" width="640" height="80" href="${sprite}"/></g></g>
+<g shape-rendering="crispEdges">${rect(fox.x + 22 * fox.scale, ground, 40 * fox.scale, U, '#3f6f3f')}</g>
+<g transform="translate(${fox.x} ${ground - 78 * fox.scale}) scale(${fox.scale})"><g clip-path="url(#fox)"><image class="frames" width="${sheetWidth}" height="80" href="${sprite}"/></g></g>
 ${text(left, handle.y, '@iamdwn', handle.size, '#a9b4c6', mono)}
 <g shape-rendering="crispEdges">${title.body}</g>
 <g clip-path="url(#title-letters)" aria-hidden="true"><rect class="name-shimmer" x="${box.x - shimmerWidth}" y="${box.y}" width="${shimmerWidth}" height="${box.height}" fill="url(#name-shine)"/></g>
@@ -230,7 +233,7 @@ await writeFile(new URL('fox-header.svg', assets), header({
   pines: [[566, 16], [604, 11], [964, 18], [932, 11], [16, 10]], flowers: [96, 300, 452, 540],
   left: 40, brand: { x: 40, y: 70, size: 6 },
   handle: { y: 52, size: 17 }, role: { y: 240, size: 23 },
-  fox: { x: 664, scale: 3.5 },
+  fox: { x: 652, scale: 4 },
 }));
 await writeFile(new URL('fox-header-mobile.svg', assets), header({
   width: 640, height: 300, soil: 44, seed: 41, starCount: 46, quiet: { right: 360, top: 26 },

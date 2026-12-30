@@ -17,7 +17,8 @@ Skill evon:ui-ux đọc file này trước khi dựng. Sửa tay được; file 
 - Mỗi card có hai bản: desktop rộng 1000, mobile rộng 640 (`-mobile.svg`), đổi ở 640px
 - Card project: cảnh pixel tràn sát mép phải, một vật nằm vắt qua mép cảnh nói project làm gì. CFMS: cửa sổ API; Eco Clothes: hoá đơn liệt kê service; ZuniOS: tấm wanted; Bọ Chán: cửa sổ chat; Caro: cửa sổ console
 - Stack chia nhóm Languages, Tools, Data; ô giãn cho mỗi hàng vừa khít card
-- Chuyển động: Zuni đứng thở, vệt sáng trên chữ Dozun (chừa Zuni), ba chấm Bọ đang gõ; tắt khi máy bật giảm chuyển động
+- Zuni đứng ở header: `assets/zuni-idle.png`, 24 khung 80×80, mười màu theo logo, viền khép kín, ánh trăng trên lưng. Bản máy tính phóng 4 lần cho khớp ô pixel của cảnh, bản điện thoại 3 lần
+- Chuyển động: Zuni đứng thở, vẫy đuôi, thỉnh thoảng chớp mắt, vệt sáng trên chữ Dozun (chừa Zuni), ba chấm Bọ đang gõ; tắt khi máy bật giảm chuyển động
 - Con rắn: màu đồng, đặt trong `.github/workflows/ani-snake.yml`
 
 ## Người dùng dặn
