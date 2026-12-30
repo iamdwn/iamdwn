@@ -10,25 +10,26 @@ const letters = {
   u: ['##...##', '##...##', '##...##', '##...##', '##...##', '#######', '.######'],
   n: ['######.', '#######', '##...##', '##...##', '##...##', '##...##', '##...##'],
 };
-// Zuni's face stands in for the "o", so it is as tall as the small letters plus a pair of ears.
-const zuniFace = [
-  '.K............K.',
-  '.OO..........OO.',
-  'OPOO........OOPO',
-  'OPPOO......OOPPO',
-  'OOOOOHHHHHHOOOOO',
-  'OOOOHHHHHHHHOOOO',
-  'OOOOOOOOOOOOOOOO',
-  'OOOEKOOOOOOEKOOO',
-  'OOOKKOOOOOOKKOOO',
-  'WOOOOOOWWOOOOOOW',
-  'WWWOOOWWWWOOOWWW',
-  'WWWWWWWKKWWWWWWW',
-  '.WWWWWWWWWWWWWW.',
-  '..SWWWWWWWWWWS..',
-  '....SSSSSSSS....',
+// The brand logo in pixels: Zuni asleep, curled into the "o". The ears rise a little above the small letters.
+const zuniCurled = [
+  '...h............',
+  '...hh....tt.....',
+  '...hhh..ttt.....',
+  '...hhhhhhhhh....',
+  '...hlllllhhhh...',
+  '..hhllllhhhhhh..',
+  '..hhhhhhhhhhhhh.',
+  '.hehhhehhhhhhhh.',
+  '.hheeehhhhhhhhhh',
+  'cccchhhhhhhhheet',
+  'cecccchhhhheettt',
+  'cceeeeeeeeettttt',
+  'cccctttttttttttt',
+  '.cctttttttttttd.',
+  '..cttttttttttd..',
+  '....ddddddddd...',
 ];
-const zuniTones = { O: '#ff6a13', H: '#ff8d3d', P: '#6b2412', K: '#241416', E: '#ffffff', W: '#fff5e3', S: '#d9cbb0' };
+const zuniTones = { l: '#ffa35f', h: '#ff8733', t: '#d94c0e', d: '#b53c0a', c: '#fff1dc', e: '#33180c' };
 
 // One scene pixel. Everything except the fox snaps to this grid.
 const U = 4;
@@ -133,14 +134,14 @@ const titleSize = { columns: 80, rows: 20 };
 function titleCells() {
   const place = (glyph, column, height) => glyph.map(([x, y, tone]) => [`${column + x},${titleSize.rows - height + y}`, tone]);
   const placeLetter = (name, column) => place(letterCells(name), column, letters[name].length * 2);
-  const zuniCells = zuniFace.flatMap((row, y) => [...row].flatMap((tone, x) => tone === '.' ? [] : [[x, y, zuniTones[tone]]]));
+  const zuniCells = zuniCurled.flatMap((row, y) => [...row].flatMap((tone, x) => tone === '.' ? [] : [[x, y, zuniTones[tone]]]));
   return {
     cream: new Map([...placeLetter('D', 0), ...[...'zun'].flatMap((name, index) => placeLetter(name, 34 + index * 16))]),
-    zuni: new Map(place(zuniCells, 16, zuniFace.length)),
+    zuni: new Map(place(zuniCells, 16, zuniCurled.length)),
   };
 }
 
-/** "Dozun" as a game title: dark outline, a two-cell extruded side, then the cream letters and Zuni's face. */
+/** "Dozun" as a game title: dark outline, a two-cell extruded side, then the cream letters and Zuni. */
 function brandTitle({ x, y, size }) {
   const { cream, zuni } = titleCells();
   const face = new Map([...cream, ...zuni]);
@@ -154,7 +155,7 @@ function brandTitle({ x, y, size }) {
   const tones = Map.groupBy(face.keys(), cell => face.get(cell));
   return {
     box: { x, y, width: titleSize.columns * size, height: titleSize.rows * size },
-    // The shine skips Zuni: a white sweep would wipe the face out.
+    // The shine skips Zuni: a white sweep would wipe the fox out.
     shine: cellPath(new Set(cream.keys()), at),
     body: `<path d="${cellPath(outline, at)}" fill="#120c14"/><path d="${cellPath(side, at)}" fill="#7a3a1c"/>`
       + [...tones].map(([tone, cells]) => `<path d="${cellPath(new Set(cells), at)}" fill="${tone}"/>`).join(''),

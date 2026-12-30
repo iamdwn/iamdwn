@@ -64,7 +64,7 @@ const projects = {
     techMobile: 'Next.js · TypeScript · Tailwind · Zustand · Framer Motion',
     title: 'ZuniOS — OS-style portfolio. Dozun’s wanted poster and the fox on the floating island. Next.js, TypeScript, Tailwind CSS, Zustand, Framer Motion.',
     badge: mobile => {
-      const size = mobile ? 60 : 58;
+      const size = mobile ? 58 : 64;
       return { width: size, draw: (x, y) => pixelImage(zunios.logo, x, y, size, size) };
     },
     scene: (mobile, width, height) => `<image width="${width}" height="${height}" href="${zunios.island}" preserveAspectRatio="xMidYMid slice"/>`,
